@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 
 import { GoogleAccountCard } from "@/components/auth/GoogleAuth";
+import { IndisponivelNaDemonstracao } from "@/components/demo/IndisponivelNaDemonstracao";
+import { modoDemonstracao } from "@/lib/demo/modo";
 import { CampoCpf } from "@/components/clientes/CampoCpf";
 import { PageHeader } from "@/components/dashboard/Sidebar";
 import { Button } from "@/components/ui/button";
@@ -471,6 +473,25 @@ export function MinhaContaPage() {
     }
   }
 
+  // Contas de demonstração são compartilhadas: dados e senha não mudam.
+  const contaFixa = modoDemonstracao();
+
+  const retornoSeguranca = (
+    <>
+      {mensagemSeguranca && (
+        <p role="status" className="mt-4 text-sm text-success">
+          {mensagemSeguranca}
+        </p>
+      )}
+
+      {erroSeguranca && (
+        <p role="alert" className="mt-4 text-sm text-destructive">
+          {erroSeguranca}
+        </p>
+      )}
+    </>
+  );
+
   return (
     <div className="max-w-4xl p-8 lg:p-12">
       <PageHeader
@@ -514,6 +535,7 @@ export function MinhaContaPage() {
                 minLength={3}
                 maxLength={100}
                 required
+                readOnly={contaFixa}
               />
             </div>
 
@@ -530,6 +552,7 @@ export function MinhaContaPage() {
                 }
                 autoComplete="tel"
                 maxLength={20}
+                readOnly={contaFixa}
                 placeholder="(21) 99999-9999"
               />
             </div>
@@ -545,10 +568,12 @@ export function MinhaContaPage() {
                 readOnly
                 className="bg-surface-elevated"
               />
-              <p className="text-xs text-muted-foreground">
-                O e-mail é alterado separadamente,
-                com confirmação da senha atual.
-              </p>
+              {!contaFixa && (
+                <p className="text-xs text-muted-foreground">
+                  O e-mail é alterado separadamente,
+                  com confirmação da senha atual.
+                </p>
+              )}
             </div>
 
             {mensagemPerfil && (
@@ -569,12 +594,18 @@ export function MinhaContaPage() {
               </p>
             )}
 
-            <Button
-              type="submit"
-              disabled={processando}
-            >
-              Salvar dados
-            </Button>
+            {contaFixa ? (
+              <IndisponivelNaDemonstracao>
+                Nome, telefone, e-mail e senha das contas de demonstração são fixos.
+              </IndisponivelNaDemonstracao>
+            ) : (
+              <Button
+                type="submit"
+                disabled={processando}
+              >
+                Salvar dados
+              </Button>
+            )}
           </form>
         </section>
 
@@ -625,6 +656,8 @@ export function MinhaContaPage() {
           </section>
         )}
 
+        {!contaFixa && (
+          <>
         <section className="rounded-2xl border border-border bg-surface p-6 md:p-8">
           <div className="mb-6 flex items-center gap-3">
             <Mail className="h-5 w-5 text-gold" />
@@ -780,26 +813,12 @@ export function MinhaContaPage() {
             </p>
           )}
 
-          {mensagemSeguranca && (
-            <p
-              role="status"
-              className="mt-4 text-sm text-success"
-            >
-              {mensagemSeguranca}
-            </p>
-          )}
-
-          {erroSeguranca && (
-            <p
-              role="alert"
-              className="mt-4 text-sm text-destructive"
-            >
-              {erroSeguranca}
-            </p>
-          )}
+          {retornoSeguranca}
         </section>
 
         <GoogleAccountCard />
+          </>
+        )}
 
         <section className="rounded-2xl border border-border bg-surface p-6 md:p-8">
           <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -826,6 +845,8 @@ export function MinhaContaPage() {
               Encerrar outras sessões
             </Button>
           </div>
+
+          {contaFixa && <div className="mb-4">{retornoSeguranca}</div>}
 
           <div className="space-y-3">
             {sessoes.length === 0 ? (

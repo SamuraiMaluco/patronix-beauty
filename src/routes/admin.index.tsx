@@ -208,7 +208,7 @@ function AdminDashboardPage() {
                 </div>
 
                 <p className="text-xs text-muted-foreground">
-                  Atendimentos pagos e assinaturas recebidas hoje.
+                  Atendimentos, produtos e assinaturas recebidos hoje.
                 </p>
               </CardContent>
             </Card>
@@ -227,7 +227,7 @@ function AdminDashboardPage() {
                 </div>
 
                 <p className="text-xs text-muted-foreground">
-                  Total realizado no mês atual.
+                  Atendimentos, produtos e assinaturas no mês atual.
                 </p>
               </CardContent>
             </Card>

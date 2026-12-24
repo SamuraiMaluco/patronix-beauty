@@ -5,6 +5,7 @@ import type { PapelUsuario } from "../../generated/prisma/client";
 import { gerarHashSenha, verificarSenha } from "../auth.server";
 import { prisma } from "../prisma.server";
 import {
+  liberarIdentificador,
   registrarEventoSeguranca,
   verificarRateLimit,
 } from "../security.server";
@@ -16,6 +17,7 @@ import {
   encerrarSessaoAtual,
   obterUsuarioAtual as obterUsuarioAtualDaSessao,
 } from "../session.server";
+import { recusarDadosReaisNaDemonstracao } from "../demo/dados-ficticios";
 import { ESTABELECIMENTO } from "../estabelecimento";
 
 export const obterUsuarioAtualFn = createServerFn({
@@ -186,7 +188,14 @@ export const cadastrarCliente = createServerFn({
           "Muitas tentativas foram realizadas. Aguarde um pouco e tente novamente.",
       };
     }
-const email = data.email.trim().toLowerCase();
+
+    const recusaDemonstracao = recusarDadosReaisNaDemonstracao(data);
+
+    if (recusaDemonstracao) {
+      return { sucesso: false, mensagem: recusaDemonstracao };
+    }
+
+    const email = data.email.trim().toLowerCase();
 
     const telefoneNormalizado =
       data.telefone?.replace(/\D/g, "") || null;
@@ -422,6 +431,8 @@ const email = data.email.trim().toLowerCase();
         mensagem: "E-mail ou senha inválidos.",
       };
     }
+
+    await liberarIdentificador("LOGIN_SENHA", data.email);
 
     await criarSessao(
       usuario.id,

@@ -12,7 +12,9 @@ import {
 import { descriptografarSegredo } from "@/lib/integracoes/segredos.server";
 import { prisma } from "@/lib/prisma.server";
 import { obterUsuarioAtual } from "@/lib/session.server";
+import { operacaoExternaBloqueada } from "../demo/operacao-externa.server";
 import { ESTABELECIMENTO, PLATAFORMA } from "../estabelecimento";
+import { adicionarMeses } from "../plano-assinatura";
 
 type CredenciaisInfinitePay = {
   apiKey: string;
@@ -30,31 +32,6 @@ async function exigirCliente() {
   }
 
   return usuario;
-}
-
-function adicionarMesesCalendario(
-  data: Date,
-  meses: number,
-): Date {
-  const resultado = new Date(data);
-  const diaOriginal = resultado.getDate();
-
-  resultado.setDate(1);
-  resultado.setMonth(
-    resultado.getMonth() + Math.max(1, meses),
-  );
-
-  const ultimoDia = new Date(
-    resultado.getFullYear(),
-    resultado.getMonth() + 1,
-    0,
-  ).getDate();
-
-  resultado.setDate(
-    Math.min(diaOriginal, ultimoDia),
-  );
-
-  return resultado;
 }
 
 function obterBasePublica(): string {
@@ -267,7 +244,7 @@ async function ativarPedidoConfirmado({
             planoId: plano.id,
             status: "ATIVA",
             vigenciaFim:
-              adicionarMesesCalendario(
+              adicionarMeses(
                 base,
                 plano.duracaoMeses,
               ),
@@ -297,7 +274,7 @@ async function ativarPedidoConfirmado({
             inicio: agora,
             vigenciaInicio: agora,
             vigenciaFim:
-              adicionarMesesCalendario(
+              adicionarMeses(
                 agora,
                 plano.duracaoMeses,
               ),
@@ -476,6 +453,14 @@ export async function criarCheckoutAssinaturaServer(
   planoId: string,
 ) {
   const usuario = await exigirCliente();
+
+  if (operacaoExternaBloqueada("checkout de assinatura")) {
+    return {
+      sucesso: false as const,
+      mensagem:
+        "Pagamentos online estão desativados na demonstração. O salão ativa o pacote em Assinaturas.",
+    };
+  }
 
   // Contas autenticadas sempre têm e-mail (o login exige e-mail). Registros
   // criados só pelo agendamento sem conta não conseguem chegar aqui, mas a
@@ -713,6 +698,13 @@ export async function processarWebhookAssinaturaInfinitePay(
   status: number;
   body: Record<string, unknown>;
 }> {
+  if (operacaoExternaBloqueada("webhook de pagamento")) {
+    return {
+      status: 403,
+      body: { sucesso: false, mensagem: "Indisponível na demonstração." },
+    };
+  }
+
   const raw = JSON.stringify(payload ?? {});
   const hash = createHash("sha256")
     .update(raw)
@@ -779,7 +771,10 @@ export async function processarWebhookAssinaturaInfinitePay(
             "Webhook sem order_nsu, transaction_nsu ou invoice_slug.",
         },
       });
-    } catch {}
+    } catch (erroRegistro) {
+      // Evento repetido ou banco indisponível: a resposta ao provedor não muda.
+      console.error("[InfinitePay] Falha ao registrar evento de webhook.", erroRegistro);
+    }
 
     return {
       status: 400,
@@ -882,7 +877,10 @@ export async function processarWebhookAssinaturaInfinitePay(
           erro: mensagem.slice(0, 1000),
         },
       });
-    } catch {}
+    } catch (erroRegistro) {
+      // Evento repetido ou banco indisponível: a resposta ao provedor não muda.
+      console.error("[InfinitePay] Falha ao registrar evento de webhook.", erroRegistro);
+    }
 
     return {
       status: 400,

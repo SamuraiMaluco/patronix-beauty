@@ -1,5 +1,6 @@
 import "dotenv/config";
 
+import { operacaoExternaBloqueada } from "./demo/operacao-externa.server";
 import { ESTABELECIMENTO } from "./estabelecimento";
 
 // Serviço central de e-mail transacional do estabelecimento. Cobre duas direções:
@@ -56,6 +57,10 @@ async function enviarEmail({
   text: string;
   contexto: string;
 }): Promise<boolean> {
+  if (operacaoExternaBloqueada(`e-mail (${contexto})`)) {
+    return false;
+  }
+
   const ausentes = variaveisEmailApiAusentes();
 
   if (ausentes.length > 0) {

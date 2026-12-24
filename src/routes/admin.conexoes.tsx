@@ -6,6 +6,7 @@ import {
 import {
   createFileRoute,
   Link,
+  redirect,
 } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -25,7 +26,15 @@ import {
 } from "@/lib/api/integracoes.functions";
 import { ESTABELECIMENTO } from "@/lib/estabelecimento";
 
+import { modoDemonstracao } from "@/lib/demo/modo";
+
 export const Route = createFileRoute("/admin/conexoes")({
+  // Configura ou aciona provedores externos: fora da demonstração.
+  beforeLoad: () => {
+    if (modoDemonstracao()) {
+      throw redirect({ to: "/admin" });
+    }
+  },
   component: AdminConexoesPage,
 });
 

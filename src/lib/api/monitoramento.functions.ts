@@ -1,7 +1,17 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { prisma } from "@/lib/prisma.server";
+import { modoDemonstracao } from "@/lib/demo/modo";
 import { obterUsuarioAtual } from "@/lib/session.server";
+
+const VERIFICACOES_EXTERNAS = new Set([
+  "integracoes",
+  "infinitepay-status",
+  "pagamento-anomalias",
+  "dominio-retorno",
+  "pagamentos-externos",
+  "email-entrega",
+]);
 
 type Estado = "OK" | "ATENCAO" | "FALHA" | "NAO_VERIFICADO";
 
@@ -84,7 +94,7 @@ export const adminBuscarMonitoramento = createServerFn({ method: "GET" }).handle
       if (item.id === "fidelidade") {
         item.estado = "ATENCAO";
         item.resumo = "Consultas OK · resgates indisponíveis";
-        item.detalhe += " O resgate de recompensas ainda não está implementado.";
+        item.detalhe += " O sistema calcula pontos; o resgate não faz parte desta versão.";
       }
     }
 
@@ -172,6 +182,11 @@ export const adminBuscarMonitoramento = createServerFn({ method: "GET" }).handle
       duracaoMs: null,
     });
 
-    return { verificadoEm: new Date().toISOString(), verificacoes };
+    // Provedores externos não existem na demonstração: não há o que verificar.
+    const visiveis = modoDemonstracao()
+      ? verificacoes.filter((item) => !VERIFICACOES_EXTERNAS.has(item.id))
+      : verificacoes;
+
+    return { verificadoEm: new Date().toISOString(), verificacoes: visiveis };
   },
 );

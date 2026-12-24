@@ -79,6 +79,8 @@ import {
 } from "@/lib/agenda-linha-do-tempo";
 import { ESTABELECIMENTO } from "@/lib/estabelecimento";
 
+import { modoDemonstracao } from "@/lib/demo/modo";
+
 export const Route = createFileRoute("/funcionario/solicitacoes")({
   // Agenda aberta pelo administrador (id do profissional ou "geral").
   // Fica na URL para sobreviver à navegação e ao recarregamento.
@@ -310,9 +312,9 @@ function criarUrlWhatsAppRemarcacao({
     };
   };
 }): string | null {
-  const numero = normalizarTelefoneWhatsAppRemarcacao(
-    atual.cliente.telefone,
-  );
+  const numero = modoDemonstracao()
+    ? null
+    : normalizarTelefoneWhatsAppRemarcacao(atual.cliente.telefone);
 
   if (!numero) {
     return null;
@@ -3103,9 +3105,9 @@ function normalizarTelefoneWhatsApp(
 function criarUrlWhatsAppConfirmacao(
   agendamento: Solicitacao,
 ): string | null {
-  const telefone = normalizarTelefoneWhatsApp(
-    agendamento.cliente.telefone,
-  );
+  const telefone = modoDemonstracao()
+    ? null
+    : normalizarTelefoneWhatsApp(agendamento.cliente.telefone);
 
   if (!telefone) {
     return null;

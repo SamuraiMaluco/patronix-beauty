@@ -8,6 +8,8 @@ import { clienteCatalogoAssinaturas, clienteEstadoAcessoAssinaturas, clienteSoli
 import { listarMeusPacotesRecentes } from "@/lib/api/assinatura.functions";
 import { clienteLinksPlanosRecorrentes } from "@/lib/api/assinatura-recorrencia.functions";
 import { ESTABELECIMENTO } from "@/lib/estabelecimento";
+import { modoDemonstracao } from "@/lib/demo/modo";
+import { rotuloDuracao } from "@/lib/plano-assinatura";
 
 export const Route = createFileRoute("/cliente/assinatura")({ component: ClienteAssinaturaPage });
 
@@ -63,7 +65,7 @@ function ClienteAssinaturaPage() {
       const [lista, acesso] = await Promise.all([buscarContratos(), buscarEstado()]);
       setContratos(lista as Contrato[]); setEstado(acesso as Estado);
       setPlanos(acesso.podeVerCatalogo ? await buscarCatalogo() as Plano[] : []);
-      setLinksRecorrencia(acesso.podeVerCatalogo ? await buscarRecorrencias() : {});
+      setLinksRecorrencia(acesso.podeVerCatalogo && !modoDemonstracao() ? await buscarRecorrencias() : {});
     } catch (e) {
       console.error(e); setErro("Não foi possível carregar as assinaturas. Tente atualizar a página.");
     } finally { setCarregando(false); }
@@ -104,7 +106,7 @@ function ClienteAssinaturaPage() {
           <h3 className="font-semibold">{pendentes.length ? "Seu pacote está quase acabando" : estadoContrato(ultimoEncerrado, agora) === "vencido" ? "Seu pacote venceu" : estadoContrato(ultimoEncerrado, agora) === "esgotado" ? "Seus atendimentos acabaram" : "Seu pacote não está disponível"}</h3>
           <p className="mt-1 text-sm leading-6 text-muted-foreground">{pendentes.length ? "Você tem apenas 1 atendimento restante. Pode renovar a qualquer momento, sem refazer o cadastro." : "Para utilizar os benefícios novamente, escolha a renovação ou um novo pacote. Nenhum atendimento vencido ou esgotado poderá ser utilizado."}</p>
           {sugestao && <p className="mt-2 flex items-center gap-2 text-sm"><Sparkles className="h-4 w-4 text-gold"/> O pacote {sugestao.nome} inclui mais atendimentos com custo por atendimento igual ou menor.</p>}
-          <a href="#catalogo-rd" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-gold underline underline-offset-4">Ver meus planos e opções <ArrowUpRight className="h-4 w-4"/></a>
+          <a href="#catalogo-planos" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-gold underline underline-offset-4">Ver meus planos e opções <ArrowUpRight className="h-4 w-4"/></a>
         </div></div>
       </section>}
       {contratosVisiveis.length > 0 && <section className="mb-10">
@@ -122,7 +124,7 @@ function ClienteAssinaturaPage() {
             {elegivel && <p className="mt-3 flex items-center gap-2 text-xs text-gold"><CircleCheck className="h-4 w-4"/> Benefícios disponíveis para agendamento</p>}
             {estado?.podeVerCatalogo && c.plano.ativo && <div className="mt-5 rounded-lg border border-border bg-background/40 p-4">
               <p className="text-sm font-semibold">Renove sem refazer seu cadastro</p>
-              <p className="mt-1 text-xs leading-5 text-muted-foreground">O {ESTABELECIMENTO.nome} reaproveita seus dados. Novos atendimentos só serão liberados após o pagamento confirmado pela InfinitePay.</p>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">O {ESTABELECIMENTO.nome} reaproveita seus dados. Novos atendimentos só são liberados após a confirmação do pagamento.</p>
               <CheckoutAssinaturaButton planoId={c.plano.id} renovar />
             </div>}
             <details className="mt-5 border-t border-border pt-4"><summary className="flex cursor-pointer items-center gap-2 text-sm"><History className="h-4 w-4"/> Histórico de uso ({c.usos.length})</summary>
@@ -131,7 +133,7 @@ function ClienteAssinaturaPage() {
           </article>;
         })}</div>
       </section>}
-      {estado?.podeVerCatalogo ? <section id="catalogo-rd">
+      {estado?.podeVerCatalogo ? <section id="catalogo-planos">
         <div className="mb-5"><h2 className="text-2xl font-display">Explorar pacotes de assinatura</h2>
           <p className="mt-2 text-sm text-muted-foreground">Os planos funcionam como pacotes de atendimentos. Compre outro pacote ou renove o atual com sua conta já cadastrada; os benefícios só são liberados após a confirmação do pagamento.</p></div>
         {planos.length ? <div className="grid gap-4 lg:grid-cols-3">{planos.map(p => {
@@ -141,7 +143,7 @@ function ClienteAssinaturaPage() {
           return <article key={p.id} className="rounded-xl border border-border bg-surface p-6">
             <div className="flex items-center justify-between"><Crown className="h-5 w-5 text-gold"/>{upgradeReal ? <span className="rounded-full bg-gold-soft px-3 py-1 text-xs text-gold">Mais atendimentos por real</span> : contratado && <span className="rounded-full bg-gold-soft px-3 py-1 text-xs text-gold">Já contratado</span>}</div>
             <h3 className="mt-4 text-xl font-display">{p.nome}</h3><p className="mt-2 text-2xl font-semibold">{moeda(p.precoCentavos)}</p>
-            <p className="mt-4 text-sm">{p.cortesPorCiclo} atendimento(s) · {p.duracaoMeses} mês(es)</p>
+            <p className="mt-4 text-sm">{p.cortesPorCiclo} atendimento(s) · {rotuloDuracao(p.duracaoMeses)}</p>
             {p.descricao && <p className="mt-3 text-sm leading-6 text-muted-foreground">{p.descricao}</p>}
             {Boolean(linksRecorrencia[p.id]) && <label className="mt-4 flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-gold/20 bg-background/40 p-3">
               <span className="text-sm"><strong className="block">Renovação recorrente</strong><span className="mt-1 block text-xs text-muted-foreground">Autorizar cobrança periódica deste plano</span></span>
@@ -156,7 +158,7 @@ function ClienteAssinaturaPage() {
                 Contratar recorrência na InfinitePay
               </a>
             ) : <CheckoutAssinaturaButton planoId={p.id} />}
-            <p className="mt-2 text-center text-xs text-muted-foreground">{contratado ? "Comprar mais atendimentos deste pacote" : "Adicionar este pacote à minha conta"}</p>
+            {!modoDemonstracao() && <p className="mt-2 text-center text-xs text-muted-foreground">{contratado ? "Comprar mais atendimentos deste pacote" : "Adicionar este pacote à minha conta"}</p>}
           </article>;
         })}</div> : <p className="rounded-xl border border-border p-6 text-sm text-muted-foreground">Nenhum plano disponível.</p>}
       </section> : contratos.length === 0 ? <section className="rounded-xl border border-border bg-surface p-8">

@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+import { recusarDadosReaisNaDemonstracao } from "../demo/dados-ficticios";
+
 /*
  * Operações PÚBLICAS do agendamento online (sem login).
  *
@@ -163,6 +165,21 @@ export const agendarComoVisitante = createServerFn({
 
     if (!limite.permitido) {
       return { sucesso: false as const, codigo: "LIMITE", mensagem: MENSAGEM_LIMITE };
+    }
+
+    const recusaDemonstracao = recusarDadosReaisNaDemonstracao({
+      nome: data.nome,
+      cpf: data.cpf,
+      telefone: data.telefone,
+    });
+
+    if (recusaDemonstracao) {
+      return {
+        sucesso: false as const,
+        codigo: "DADOS_INVALIDOS" as const,
+        campo: undefined,
+        mensagem: recusaDemonstracao,
+      };
     }
 
     const prisma = await getPrisma();

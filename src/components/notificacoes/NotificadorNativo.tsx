@@ -72,6 +72,7 @@ export function NotificadorNativo() {
   const [suportaNotificacao, setSuportaNotificacao] =
     useState(false);
   const [habilitado, setHabilitado] = useState(false);
+  const [dispensado, setDispensado] = useState(false);
   const [permissao, setPermissao] =
     useState<NotificationPermission>("default");
 
@@ -205,7 +206,7 @@ export function NotificadorNativo() {
     marcarComoLida,
   ]);
 
-  if (!suportaNotificacao) {
+  if (!suportaNotificacao || dispensado) {
     return null;
   }
 
@@ -229,6 +230,15 @@ export function NotificadorNativo() {
         className="mt-3 h-9 w-full rounded-xl text-xs"
       >
         Ativar no navegador
+      </Button>
+
+      <Button
+        type="button"
+        variant="ghost"
+        onClick={() => setDispensado(true)}
+        className="mt-1 h-9 w-full rounded-xl text-xs"
+      >
+        Agora não
       </Button>
 
       {permissao === "denied" && (

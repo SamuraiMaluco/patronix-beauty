@@ -1,5 +1,6 @@
 import https from "node:https";
 import { randomBytes } from "node:crypto";
+import { exigirOperacaoExternaPermitida } from "../demo/operacao-externa.server";
 import { ESTABELECIMENTO } from "../estabelecimento";
 
 export type AmbienteInter = "PRODUCAO" | "SANDBOX";
@@ -53,6 +54,8 @@ function requestMtls({
   headers?: Record<string, string>;
   body?: string;
 }): Promise<{ statusCode: number; body: string }> {
+  exigirOperacaoExternaPermitida("chamada ao Banco Inter");
+
   return new Promise((resolve, reject) => {
     const destino = new URL(url);
 

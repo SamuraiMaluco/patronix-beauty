@@ -1,6 +1,7 @@
 import { Check, Sparkles } from "lucide-react";
 
 import { ESTABELECIMENTO } from "@/lib/estabelecimento";
+import { rotuloDuracao } from "@/lib/plano-assinatura";
 import { formatarDinheiro } from "./format";
 import { CtaLink, Destaque, Eyebrow, TituloSecao } from "./primitives";
 import { Reveal } from "./Reveal";
@@ -11,7 +12,7 @@ export type PlanoPublico = {
   descricao?: string | null;
   precoCentavos: number;
   cortesPorCiclo: number;
-  duracaoDias: number;
+  duracaoMeses: number;
 };
 
 type PlansSectionProps = {
@@ -20,9 +21,9 @@ type PlansSectionProps = {
 
 const beneficios = [
   "Atendimentos inclusos no plano",
-  "Benefícios exclusivos para assinantes",
-  "Condições especiais em serviços selecionados",
-  "Condições especiais em produtos selecionados",
+  "Agendamento online usando o saldo do pacote",
+  "Saldo e validade sempre visíveis na sua conta",
+  "Histórico de cada atendimento utilizado",
 ];
 
 /** Planos reais cadastrados em Administração › Assinaturas. */
@@ -96,7 +97,9 @@ export function PlansSection({ planos }: PlansSectionProps) {
                           {plano.nome}
                         </h3>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          {plano.cortesPorCiclo} atendimento(s) a cada {plano.duracaoDias} dias
+                          {plano.cortesPorCiclo}{" "}
+                          {plano.cortesPorCiclo === 1 ? "atendimento" : "atendimentos"} · validade de{" "}
+                          {rotuloDuracao(plano.duracaoMeses)}
                         </p>
                         {plano.descricao && (
                           <p className="mt-2 max-w-xs text-sm text-muted-foreground">

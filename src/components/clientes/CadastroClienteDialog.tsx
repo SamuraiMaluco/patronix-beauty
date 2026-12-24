@@ -15,7 +15,9 @@ import {
   listarOrigensAquisicaoAtivas,
   operacionalCadastrarCliente,
 } from "@/lib/api/clientes.functions";
-import { validarCpf } from "@/lib/cpf";
+import { AvisoDadosFicticios } from "@/components/demo/AvisoDadosFicticios";
+import { formatarCpf, validarCpf } from "@/lib/cpf";
+import { modoDemonstracao } from "@/lib/demo/modo";
 
 export type ClienteCadastrado = {
   id: string;
@@ -164,6 +166,18 @@ export function CadastroClienteDialog({
         </DialogHeader>
 
         <form className="space-y-4" onSubmit={(event) => void enviar(event)} noValidate>
+          <AvisoDadosFicticios
+            vazio={aberto && !nome}
+            aoPreencher={(pessoa) => {
+              setNome(pessoa.nome);
+              setEmail(pessoa.email);
+              setTelefone(pessoa.telefone);
+              setCpf(formatarCpf(pessoa.cpf));
+              setErro("");
+              setErroCpf("");
+            }}
+          />
+
           <div>
             <label htmlFor="cadastro-cliente-nome" className={rotuloClasse}>
               Nome completo
@@ -171,6 +185,7 @@ export function CadastroClienteDialog({
             <input
               id="cadastro-cliente-nome"
               value={nome}
+              readOnly={modoDemonstracao()}
               onChange={(event) => setNome(event.target.value)}
               required
               minLength={3}
@@ -189,6 +204,7 @@ export function CadastroClienteDialog({
                 id="cadastro-cliente-email"
                 type="email"
                 value={email}
+                readOnly={modoDemonstracao()}
                 onChange={(event) => setEmail(event.target.value)}
                 required
                 autoComplete="off"
@@ -205,6 +221,7 @@ export function CadastroClienteDialog({
                 type="tel"
                 inputMode="tel"
                 value={telefone}
+                readOnly={modoDemonstracao()}
                 onChange={(event) => {
                   setTelefone(event.target.value);
                   setConfirmarTelefone(false);

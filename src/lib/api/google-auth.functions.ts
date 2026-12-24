@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import type { PapelUsuario } from "../../generated/prisma/client";
+import { exigirOperacaoExternaPermitida } from "../demo/operacao-externa.server";
 import { prisma } from "../prisma.server";
 import {
   registrarEventoSeguranca,
@@ -24,6 +25,8 @@ const vinculoSchema = z.object({
 });
 
 function clientId() {
+  exigirOperacaoExternaPermitida("login com Google");
+
   const value = process.env.GOOGLE_CLIENT_ID?.trim();
   if (!value) throw new Error("GOOGLE_CLIENT_ID não configurado.");
   return value;

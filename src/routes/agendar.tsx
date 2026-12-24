@@ -42,6 +42,9 @@ import { validarNomeCompleto } from "@/lib/nome-pessoa";
 import { formatarTelefone, validarTelefone } from "@/lib/telefone";
 import { ESTABELECIMENTO } from "@/lib/estabelecimento";
 
+import { AvisoDadosFicticios } from "@/components/demo/AvisoDadosFicticios";
+import { modoDemonstracao } from "@/lib/demo/modo";
+
 export const Route = createFileRoute("/agendar")({
   head: () => ({
     meta: [{ title: `Agende seu horário — ${ESTABELECIMENTO.nome}` }],
@@ -408,6 +411,14 @@ function AgendarPage() {
   function novoAgendamento() {
     setConfirmacao(null);
     setHorario("");
+
+    // Na demonstração, cada novo agendamento é de outra pessoa fictícia.
+    if (modoDemonstracao()) {
+      setNome("");
+      setCpf("");
+      setTelefone("");
+    }
+
     setLinkCopiado(false);
     setErroEnvio("");
     rolarPara(topoRef);
@@ -784,6 +795,16 @@ function AgendarPage() {
                     descricao="Não precisa criar uma conta nem senha."
                   >
                     <div className="grid gap-4">
+                      <AvisoDadosFicticios
+                        vazio={!nome && !cpf && !telefone}
+                        aoPreencher={(pessoa) => {
+                          setNome(pessoa.nome);
+                          setCpf(formatarCpf(pessoa.cpf));
+                          setTelefone(pessoa.telefone);
+                          setErrosCampo({});
+                        }}
+                      />
+
                       <CampoTexto
                         campo="nome"
                         rotulo="Nome completo"
@@ -959,6 +980,7 @@ function CampoTexto({
         placeholder={placeholder}
         maxLength={maxLength}
         required
+        readOnly={modoDemonstracao()}
         aria-invalid={Boolean(erro)}
         aria-describedby={erro ? `${id}-erro` : undefined}
         onChange={(event) => onChange(event.target.value)}

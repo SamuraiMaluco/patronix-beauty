@@ -11,6 +11,7 @@ import {
   obterGoogleClientIdPublico,
   obterStatusGoogle,
 } from "@/lib/api/google-auth.functions";
+import { modoDemonstracao } from "@/lib/demo/modo";
 import { ESTABELECIMENTO } from "@/lib/estabelecimento";
 
 declare global {
@@ -133,6 +134,9 @@ function GoogleButton({
     </div>
   );
 }
+
+/** Login com Google não existe na demonstração (serviço externo). */
+export const googleDisponivel = !modoDemonstracao();
 
 export function GoogleLoginButton({
   manterConectado,

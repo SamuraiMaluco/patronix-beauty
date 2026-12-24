@@ -7,6 +7,8 @@ import {
 } from "../auth.server";
 import { registrarAuditoria } from "../auditoria.server";
 import { mascararCpf, validarCpf } from "../cpf";
+import { recusarDadosReaisNaDemonstracao } from "../demo/dados-ficticios";
+import { modoDemonstracao } from "../demo/modo";
 import { camposCpfParaArmazenar, hashCpf } from "../dados-pessoais.server";
 import { prisma } from "../prisma.server";
 import {
@@ -75,6 +77,11 @@ const senhaSchema = z
 const sessaoSchema = z.object({
   sessaoId: z.string().min(1).max(100),
 });
+
+// As contas da demonstração são compartilhadas: trocar e-mail, senha ou nome
+// tiraria o acesso das demais pessoas e abriria espaço para dados reais.
+const CONTA_FIXA_NA_DEMONSTRACAO =
+  "Os dados das contas de demonstração não podem ser alterados.";
 
 async function exigirSessao() {
   const sessao = await obterSessaoAtual();
@@ -153,6 +160,12 @@ export const informarMeuCpf = createServerFn({
     }
     if (sessao.usuario.papel !== "CLIENTE") {
       return { sucesso: false as const, mensagem: "Esta acao e exclusiva de clientes." };
+    }
+
+    const recusaDemonstracao = recusarDadosReaisNaDemonstracao({ cpf: data.cpf });
+
+    if (recusaDemonstracao) {
+      return { sucesso: false as const, mensagem: recusaDemonstracao };
     }
 
     const validacao = validarCpf(data.cpf);
@@ -257,6 +270,10 @@ export const atualizarMeuPerfil = createServerFn({
       };
     }
 
+    if (modoDemonstracao()) {
+      return { sucesso: false, mensagem: CONTA_FIXA_NA_DEMONSTRACAO };
+    }
+
     const telefone =
       data.telefone?.replace(/\D/g, "") || null;
 
@@ -312,6 +329,10 @@ export const alterarMeuEmail = createServerFn({
         mensagem: "Sua sessão expirou. Entre novamente.",
         precisaLogin: true,
       };
+    }
+
+    if (modoDemonstracao()) {
+      return { sucesso: false, mensagem: CONTA_FIXA_NA_DEMONSTRACAO };
     }
 
     const usuario =
@@ -442,6 +463,10 @@ export const alterarMinhaSenha = createServerFn({
         mensagem: "Sua sessão expirou. Entre novamente.",
         precisaLogin: true,
       };
+    }
+
+    if (modoDemonstracao()) {
+      return { sucesso: false, mensagem: CONTA_FIXA_NA_DEMONSTRACAO };
     }
 
     const usuario =

@@ -1055,7 +1055,7 @@ return {
                         </span>
 
                         <span className="mt-1 block text-xs text-muted-foreground">
-                          {regra.abre} Ã s {regra.fecha}
+                          {regra.abre} às {regra.fecha}
                         </span>
                       </button>
                     );

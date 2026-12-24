@@ -1,5 +1,7 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
+import { gerarPessoaFicticia } from "@/lib/demo/dados-ficticios";
+import { modoDemonstracao } from "@/lib/demo/modo";
 import { FINALIDADE_COLETA_CPF, formatarCpf, normalizarCpf, validarCpf } from "@/lib/cpf";
 
 /**
@@ -52,6 +54,16 @@ export function CampoCpf({
     onChange?.(formatado);
   }
 
+  // Demonstração: CPF sempre fictício, nunca digitado.
+  const demonstracao = modoDemonstracao();
+
+  useEffect(() => {
+    if (demonstracao && !valor) {
+      alterar(gerarPessoaFicticia().cpf);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demonstracao, valor]);
+
   return (
     <div className="min-w-0">
       <label htmlFor={id} className={rotuloClassName}>
@@ -71,6 +83,7 @@ export function CampoCpf({
         maxLength={14}
         required={obrigatorio}
         value={valor}
+        readOnly={demonstracao}
         onChange={(event) => alterar(event.target.value)}
         onBlur={() => setTocado(true)}
         aria-invalid={Boolean(erro)}
@@ -82,6 +95,8 @@ export function CampoCpf({
       <div id={`${id}-ajuda`} aria-live="polite">
         {erro ? (
           <p className="mt-1 text-xs text-destructive">{erro}</p>
+        ) : demonstracao ? (
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">CPF fictício gerado para a demonstração.</p>
         ) : mostrarFinalidade ? (
           <p className="mt-1 text-xs leading-5 text-muted-foreground">{FINALIDADE_COLETA_CPF}</p>
         ) : null}

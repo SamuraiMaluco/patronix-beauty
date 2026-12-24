@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Copy, Loader2, RefreshCw } from "lucide-react";
 
@@ -17,7 +17,15 @@ import {
 } from "@/lib/api/integracoes.functions";
 import { ESTABELECIMENTO, PLATAFORMA } from "@/lib/estabelecimento";
 
+import { modoDemonstracao } from "@/lib/demo/modo";
+
 export const Route = createFileRoute("/admin/teste-cliente")({
+  // Configura ou aciona provedores externos: fora da demonstração.
+  beforeLoad: () => {
+    if (modoDemonstracao()) {
+      throw redirect({ to: "/admin" });
+    }
+  },
   component: AdminTesteClientePage,
 });
 
@@ -951,7 +959,7 @@ function AdminTesteClientePage() {
                   Pagar no estabelecimento
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Será conectado Ã  maquininha/agendamento
+                  Será conectado à maquininha/agendamento
                 </p>
               </div>
             </div>

@@ -10,7 +10,6 @@ import {
 import {
   Calendar,
   Crown,
-  Gift,
   History,
   LayoutDashboard,
   User,
@@ -85,12 +84,6 @@ const items = [
     label: "Histórico",
     to: "/cliente/historico",
     icon: History,
-  },
-  
-  {
-    label: "Benefícios",
-    to: "/cliente/beneficios",
-    icon: Gift,
   },
   {
     label: "Cupons",

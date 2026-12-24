@@ -16,6 +16,8 @@ import {
 
 import { PageHeader } from "@/components/dashboard/Sidebar";
 import { Button } from "@/components/ui/button";
+import { modoDemonstracao } from "@/lib/demo/modo";
+import { DURACAO_PLANO_MESES_MAXIMA } from "@/lib/plano-assinatura";
 import { ControleAcessoAssinaturas } from "@/components/assinaturas/ControleAcessoAssinaturas";
 import {
   adminAtivarAssinaturaCliente,
@@ -318,7 +320,7 @@ function AdminAssinaturasPage() {
   );
   const [precoPlano, setPrecoPlano] = useState("99,90");
   const [cortesPorCiclo, setCortesPorCiclo] = useState("2");
-  const [duracaoMeses, setDuracaoDias] = useState("30");
+  const [duracaoMeses, setDuracaoMeses] = useState("1");
 
   const [clienteBusca, setClienteBusca] = useState("");
   const [clienteId, setClienteId] = useState("");
@@ -777,15 +779,16 @@ function AdminAssinaturasPage() {
 
               <div className="space-y-2">
                 <label className="text-xs uppercase tracking-widest text-muted-foreground">
-                  Dias
+                  Duração (meses)
                 </label>
 
                 <input
                   type="number"
                   min={1}
+                  max={DURACAO_PLANO_MESES_MAXIMA}
                   value={duracaoMeses}
                   onChange={(event) =>
-                    setDuracaoDias(event.target.value)
+                    setDuracaoMeses(event.target.value)
                   }
                   className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
                   required
@@ -793,12 +796,12 @@ function AdminAssinaturasPage() {
               </div>
             </div>
 
-            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-gold/20 bg-background/30 p-4">
+            {!modoDemonstracao() && <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-gold/20 bg-background/30 p-4">
               <span><strong className="block text-sm">Permitir recorrência</strong><span className="mt-1 block text-xs text-muted-foreground">Oferecer renovação periódica aos clientes.</span></span>
               <input type="checkbox" role="switch" checked={criarPermiteRecorrencia}
                 onChange={(e) => setCriarPermiteRecorrencia(e.target.checked)}
                 className="h-5 w-5 accent-amber-500" />
-            </label>
+            </label>}
             {criarPermiteRecorrencia && <label className="block text-sm">Link recorrente da InfinitePay
               <input type="url" required value={criarLinkRecorrencia}
                 onChange={(e) => setCriarLinkRecorrencia(e.target.value)}

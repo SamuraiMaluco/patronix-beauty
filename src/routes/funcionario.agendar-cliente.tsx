@@ -45,6 +45,8 @@ import {
 import { Label } from "@/components/ui/label";
 import { ESTABELECIMENTO } from "@/lib/estabelecimento";
 
+import { modoDemonstracao } from "@/lib/demo/modo";
+
 export const Route = createFileRoute(
   "/funcionario/agendar-cliente",
 )({
@@ -177,7 +179,7 @@ function criarUrlWhatsAppAgendamentoManual({
   servicoNome: string;
   profissionalNome: string;
 }): string | null {
-  const numero = normalizarTelefoneWhatsApp(telefone);
+  const numero = modoDemonstracao() ? null : normalizarTelefoneWhatsApp(telefone);
 
   if (!numero) {
     return null;
@@ -929,7 +931,9 @@ function FuncionarioAgendarClientePage() {
               </Button>
             ) : (
               <p className="mt-2 text-xs text-muted-foreground">
-                O cliente não possui um telefone válido para abrir o WhatsApp.
+                {modoDemonstracao()
+                  ? "Na versão comercial, a confirmação pode ser enviada ao cliente pelo WhatsApp."
+                  : "O cliente não possui um telefone válido para abrir o WhatsApp."}
               </p>
             )}
           </div>

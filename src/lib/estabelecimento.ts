@@ -13,6 +13,9 @@
  * Enquanto isso, altere somente este arquivo para personalizar a marca.
  */
 
+import { IDENTIDADE_DEMONSTRACAO } from "./demo/identidade";
+import { modoDemonstracao } from "./demo/modo";
+
 export type SegmentoEstabelecimento = "SALAO_DE_BELEZA";
 
 /**
@@ -97,6 +100,8 @@ export const ESTABELECIMENTO: IdentidadeEstabelecimento = {
     abertura: null,
     destaque: null,
   },
+  // Aplicada somente com VITE_DEMO_MODE=true (ver src/lib/demo/modo.ts).
+  ...(modoDemonstracao() ? IDENTIDADE_DEMONSTRACAO : {}),
 };
 
 /**

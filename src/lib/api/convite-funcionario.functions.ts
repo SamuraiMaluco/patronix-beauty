@@ -7,6 +7,7 @@ import { gerarHashSenha } from "../auth.server";
 import { TERMOS_USO_VERSAO } from "../legal.constants";
 import { prisma } from "../prisma.server";
 import { obterUsuarioAtual } from "../session.server";
+import { operacaoExternaBloqueada } from "../demo/operacao-externa.server";
 import { ESTABELECIMENTO } from "../estabelecimento";
 
 const conviteSchema = z.object({
@@ -150,6 +151,14 @@ export const adminConvidarFuncionario = createServerFn({
   .validator(conviteSchema)
   .handler(async ({ data }) => {
     const dono = await exigirDono();
+
+    if (operacaoExternaBloqueada("convite de equipe por e-mail")) {
+      return {
+        sucesso: false,
+        mensagem: "Convites por e-mail estão desativados na demonstração.",
+      };
+    }
+
     const email = data.email.trim().toLowerCase();
     const conta = await buscarContaPorEmail(email);
 

@@ -651,7 +651,7 @@ function RelatoriosPage() {
       label: "Receita realizada",
       value: formatarMoeda(resumo.receitaRealizada),
       icon: DollarSign,
-      descricao: "Somente valores realmente recebidos.",
+      descricao: "Valores recebidos em atendimentos.",
     },
     {
       label: "Receita prevista",

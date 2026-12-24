@@ -13,6 +13,9 @@
  * fundos suaves e foco.
  */
 
+import { CORES_DEMONSTRACAO } from "./demo/identidade";
+import { modoDemonstracao } from "./demo/modo";
+
 export interface TemaMarca {
   cores: {
     /** Fundo principal (marfim). */
@@ -69,6 +72,7 @@ export const TEMA: TemaMarca = {
     alerta: "#94600F",
     erro: "#B3261E",
     info: "#3A5A7C",
+    ...(modoDemonstracao() ? CORES_DEMONSTRACAO : {}),
   },
   fontes: {
     titulo: '"Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif',
@@ -101,7 +105,7 @@ export function cssVariaveisTema(tema: TemaMarca = TEMA): string {
  */
 export const CORES_GRAFICO = {
   principal: TEMA.cores.bordo,
-  secundaria: "#A06A78",
+  secundaria: modoDemonstracao() ? "#A67C4E" : "#A06A78",
   terciaria: TEMA.cores.info,
   neutra: "#8C7F79",
 } as const;

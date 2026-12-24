@@ -37,7 +37,6 @@ import { Route as AdminDespesasRouteImport } from './routes/admin.despesas'
 import { Route as AdminEquipeRouteImport } from './routes/admin.equipe'
 import { Route as AdminFinanceiroRouteImport } from './routes/admin.financeiro'
 import { Route as AdminInteligenciaRouteImport } from './routes/admin.inteligencia'
-import { Route as AdminMarketingRouteImport } from './routes/admin.marketing'
 import { Route as AdminMonitoramentoRouteImport } from './routes/admin.monitoramento'
 import { Route as AdminProdutosRouteImport } from './routes/admin.produtos'
 import { Route as AdminRelatoriosRouteImport } from './routes/admin.relatorios'
@@ -49,7 +48,6 @@ import { Route as CadastroFuncionarioTokenRouteImport } from './routes/cadastro-
 import { Route as ClienteIndexRouteImport } from './routes/cliente.index'
 import { Route as ClienteAgendamentosRouteImport } from './routes/cliente.agendamentos'
 import { Route as ClienteAssinaturaRouteImport } from './routes/cliente.assinatura'
-import { Route as ClienteBeneficiosRouteImport } from './routes/cliente.beneficios'
 import { Route as ClienteCuponsRouteImport } from './routes/cliente.cupons'
 import { Route as ClienteFidelidadeRouteImport } from './routes/cliente.fidelidade'
 import { Route as ClienteHistoricoRouteImport } from './routes/cliente.historico'
@@ -206,11 +204,6 @@ const AdminInteligenciaRoute = AdminInteligenciaRouteImport.update({
   path: '/inteligencia',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminMarketingRoute = AdminMarketingRouteImport.update({
-  id: '/marketing',
-  path: '/marketing',
-  getParentRoute: () => AdminRoute,
-} as any)
 const AdminMonitoramentoRoute = AdminMonitoramentoRouteImport.update({
   id: '/monitoramento',
   path: '/monitoramento',
@@ -265,11 +258,6 @@ const ClienteAgendamentosRoute = ClienteAgendamentosRouteImport.update({
 const ClienteAssinaturaRoute = ClienteAssinaturaRouteImport.update({
   id: '/assinatura',
   path: '/assinatura',
-  getParentRoute: () => ClienteRoute,
-} as any)
-const ClienteBeneficiosRoute = ClienteBeneficiosRouteImport.update({
-  id: '/beneficios',
-  path: '/beneficios',
   getParentRoute: () => ClienteRoute,
 } as any)
 const ClienteCuponsRoute = ClienteCuponsRouteImport.update({
@@ -378,7 +366,6 @@ export interface FileRoutesByFullPath {
   '/admin/equipe': typeof AdminEquipeRoute
   '/admin/financeiro': typeof AdminFinanceiroRoute
   '/admin/inteligencia': typeof AdminInteligenciaRoute
-  '/admin/marketing': typeof AdminMarketingRoute
   '/admin/monitoramento': typeof AdminMonitoramentoRoute
   '/admin/produtos': typeof AdminProdutosRoute
   '/admin/relatorios': typeof AdminRelatoriosRoute
@@ -389,7 +376,6 @@ export interface FileRoutesByFullPath {
   '/cadastro-funcionario/$token': typeof CadastroFuncionarioTokenRoute
   '/cliente/agendamentos': typeof ClienteAgendamentosRoute
   '/cliente/assinatura': typeof ClienteAssinaturaRoute
-  '/cliente/beneficios': typeof ClienteBeneficiosRoute
   '/cliente/cupons': typeof ClienteCuponsRoute
   '/cliente/fidelidade': typeof ClienteFidelidadeRoute
   '/cliente/historico': typeof ClienteHistoricoRoute
@@ -433,7 +419,6 @@ export interface FileRoutesByTo {
   '/admin/equipe': typeof AdminEquipeRoute
   '/admin/financeiro': typeof AdminFinanceiroRoute
   '/admin/inteligencia': typeof AdminInteligenciaRoute
-  '/admin/marketing': typeof AdminMarketingRoute
   '/admin/monitoramento': typeof AdminMonitoramentoRoute
   '/admin/produtos': typeof AdminProdutosRoute
   '/admin/relatorios': typeof AdminRelatoriosRoute
@@ -444,7 +429,6 @@ export interface FileRoutesByTo {
   '/cadastro-funcionario/$token': typeof CadastroFuncionarioTokenRoute
   '/cliente/agendamentos': typeof ClienteAgendamentosRoute
   '/cliente/assinatura': typeof ClienteAssinaturaRoute
-  '/cliente/beneficios': typeof ClienteBeneficiosRoute
   '/cliente/cupons': typeof ClienteCuponsRoute
   '/cliente/fidelidade': typeof ClienteFidelidadeRoute
   '/cliente/historico': typeof ClienteHistoricoRoute
@@ -492,7 +476,6 @@ export interface FileRoutesById {
   '/admin/equipe': typeof AdminEquipeRoute
   '/admin/financeiro': typeof AdminFinanceiroRoute
   '/admin/inteligencia': typeof AdminInteligenciaRoute
-  '/admin/marketing': typeof AdminMarketingRoute
   '/admin/monitoramento': typeof AdminMonitoramentoRoute
   '/admin/produtos': typeof AdminProdutosRoute
   '/admin/relatorios': typeof AdminRelatoriosRoute
@@ -503,7 +486,6 @@ export interface FileRoutesById {
   '/cadastro-funcionario/$token': typeof CadastroFuncionarioTokenRoute
   '/cliente/agendamentos': typeof ClienteAgendamentosRoute
   '/cliente/assinatura': typeof ClienteAssinaturaRoute
-  '/cliente/beneficios': typeof ClienteBeneficiosRoute
   '/cliente/cupons': typeof ClienteCuponsRoute
   '/cliente/fidelidade': typeof ClienteFidelidadeRoute
   '/cliente/historico': typeof ClienteHistoricoRoute
@@ -552,7 +534,6 @@ export interface FileRouteTypes {
     | '/admin/equipe'
     | '/admin/financeiro'
     | '/admin/inteligencia'
-    | '/admin/marketing'
     | '/admin/monitoramento'
     | '/admin/produtos'
     | '/admin/relatorios'
@@ -563,7 +544,6 @@ export interface FileRouteTypes {
     | '/cadastro-funcionario/$token'
     | '/cliente/agendamentos'
     | '/cliente/assinatura'
-    | '/cliente/beneficios'
     | '/cliente/cupons'
     | '/cliente/fidelidade'
     | '/cliente/historico'
@@ -607,7 +587,6 @@ export interface FileRouteTypes {
     | '/admin/equipe'
     | '/admin/financeiro'
     | '/admin/inteligencia'
-    | '/admin/marketing'
     | '/admin/monitoramento'
     | '/admin/produtos'
     | '/admin/relatorios'
@@ -618,7 +597,6 @@ export interface FileRouteTypes {
     | '/cadastro-funcionario/$token'
     | '/cliente/agendamentos'
     | '/cliente/assinatura'
-    | '/cliente/beneficios'
     | '/cliente/cupons'
     | '/cliente/fidelidade'
     | '/cliente/historico'
@@ -665,7 +643,6 @@ export interface FileRouteTypes {
     | '/admin/equipe'
     | '/admin/financeiro'
     | '/admin/inteligencia'
-    | '/admin/marketing'
     | '/admin/monitoramento'
     | '/admin/produtos'
     | '/admin/relatorios'
@@ -676,7 +653,6 @@ export interface FileRouteTypes {
     | '/cadastro-funcionario/$token'
     | '/cliente/agendamentos'
     | '/cliente/assinatura'
-    | '/cliente/beneficios'
     | '/cliente/cupons'
     | '/cliente/fidelidade'
     | '/cliente/historico'
@@ -914,13 +890,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminInteligenciaRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/marketing': {
-      id: '/admin/marketing'
-      path: '/marketing'
-      fullPath: '/admin/marketing'
-      preLoaderRoute: typeof AdminMarketingRouteImport
-      parentRoute: typeof AdminRoute
-    }
     '/admin/monitoramento': {
       id: '/admin/monitoramento'
       path: '/monitoramento'
@@ -996,13 +965,6 @@ declare module '@tanstack/react-router' {
       path: '/assinatura'
       fullPath: '/cliente/assinatura'
       preLoaderRoute: typeof ClienteAssinaturaRouteImport
-      parentRoute: typeof ClienteRoute
-    }
-    '/cliente/beneficios': {
-      id: '/cliente/beneficios'
-      path: '/beneficios'
-      fullPath: '/cliente/beneficios'
-      preLoaderRoute: typeof ClienteBeneficiosRouteImport
       parentRoute: typeof ClienteRoute
     }
     '/cliente/cupons': {
@@ -1128,7 +1090,6 @@ interface AdminRouteChildren {
   AdminEquipeRoute: typeof AdminEquipeRoute
   AdminFinanceiroRoute: typeof AdminFinanceiroRoute
   AdminInteligenciaRoute: typeof AdminInteligenciaRoute
-  AdminMarketingRoute: typeof AdminMarketingRoute
   AdminMonitoramentoRoute: typeof AdminMonitoramentoRoute
   AdminProdutosRoute: typeof AdminProdutosRoute
   AdminRelatoriosRoute: typeof AdminRelatoriosRoute
@@ -1153,7 +1114,6 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminEquipeRoute: AdminEquipeRoute,
   AdminFinanceiroRoute: AdminFinanceiroRoute,
   AdminInteligenciaRoute: AdminInteligenciaRoute,
-  AdminMarketingRoute: AdminMarketingRoute,
   AdminMonitoramentoRoute: AdminMonitoramentoRoute,
   AdminProdutosRoute: AdminProdutosRoute,
   AdminRelatoriosRoute: AdminRelatoriosRoute,
@@ -1168,7 +1128,6 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 interface ClienteRouteChildren {
   ClienteAgendamentosRoute: typeof ClienteAgendamentosRoute
   ClienteAssinaturaRoute: typeof ClienteAssinaturaRoute
-  ClienteBeneficiosRoute: typeof ClienteBeneficiosRoute
   ClienteCuponsRoute: typeof ClienteCuponsRoute
   ClienteFidelidadeRoute: typeof ClienteFidelidadeRoute
   ClienteHistoricoRoute: typeof ClienteHistoricoRoute
@@ -1179,7 +1138,6 @@ interface ClienteRouteChildren {
 const ClienteRouteChildren: ClienteRouteChildren = {
   ClienteAgendamentosRoute: ClienteAgendamentosRoute,
   ClienteAssinaturaRoute: ClienteAssinaturaRoute,
-  ClienteBeneficiosRoute: ClienteBeneficiosRoute,
   ClienteCuponsRoute: ClienteCuponsRoute,
   ClienteFidelidadeRoute: ClienteFidelidadeRoute,
   ClienteHistoricoRoute: ClienteHistoricoRoute,

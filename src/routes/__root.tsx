@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
@@ -14,6 +15,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ESTABELECIMENTO } from "@/lib/estabelecimento";
 import { cssVariaveisTema, TEMA } from "@/lib/tema";
+import { FaixaDemonstracao } from "@/components/demo/FaixaDemonstracao";
+import { modoDemonstracao } from "@/lib/demo/modo";
 
 function NotFoundComponent() {
   return (
@@ -37,7 +40,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -95,6 +98,7 @@ export const Route = createRootRouteWithContext<{
       { property: "og:description", content: ESTABELECIMENTO.descricaoCurta },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      ...(modoDemonstracao() ? [{ name: "robots", content: "noindex, nofollow" }] : []),
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -134,6 +138,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <FaixaDemonstracao />
     </QueryClientProvider>
   );
 }

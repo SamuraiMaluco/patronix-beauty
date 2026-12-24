@@ -22,6 +22,8 @@ import {
 } from "@/lib/api/convite-funcionario.functions";
 import { adminListarUsuarios } from "@/lib/api/usuarios.functions";
 
+import { modoDemonstracao } from "@/lib/demo/modo";
+
 export const Route = createFileRoute("/admin/usuarios")({
   component: AdminUsuariosPage,
 });
@@ -185,6 +187,7 @@ function AdminUsuariosPage() {
         </div>
       )}
 
+      {!modoDemonstracao() && (
       <section className="mb-8 rounded-xl border border-border bg-surface p-5">
         <h2 className="text-sm font-medium">Convidar funcionário</h2>
         <p className="mt-1 text-xs text-muted-foreground">
@@ -251,6 +254,7 @@ function AdminUsuariosPage() {
           </details>
         )}
       </section>
+      )}
 
       <div className="mb-8 grid gap-4 md:grid-cols-4">
         <section className="rounded-xl border border-border bg-surface p-5">

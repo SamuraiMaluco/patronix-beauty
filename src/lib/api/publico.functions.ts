@@ -41,7 +41,7 @@ export const listarDadosPublicos = createServerFn({
         descricao: true,
         precoCentavos: true,
         cortesPorCiclo: true,
-        duracaoDias: true,
+        duracaoMeses: true,
       },
     }),
   ]);

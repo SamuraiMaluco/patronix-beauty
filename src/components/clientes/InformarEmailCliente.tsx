@@ -4,6 +4,8 @@ import { Loader2, Mail } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { operacionalAtualizarCadastroCliente } from "@/lib/api/clientes.functions";
+import { gerarPessoaFicticia } from "@/lib/demo/dados-ficticios";
+import { modoDemonstracao } from "@/lib/demo/modo";
 
 /**
  * Cliente criado pelo agendamento online sem conta (sem e-mail e sem senha).
@@ -62,7 +64,10 @@ export function InformarEmailCliente({
       <div className="space-y-1">
         <button
           type="button"
-          onClick={() => setAberto(true)}
+          onClick={() => {
+            setAberto(true);
+            if (modoDemonstracao()) setEmail(gerarPessoaFicticia().email);
+          }}
           className="inline-flex items-center gap-1 text-xs text-gold underline underline-offset-4"
         >
           <Mail className="h-3.5 w-3.5" aria-hidden="true" />
@@ -85,6 +90,7 @@ export function InformarEmailCliente({
           inputMode="email"
           autoComplete="off"
           value={email}
+          readOnly={modoDemonstracao()}
           onChange={(event) => {
             setEmail(event.target.value);
             setErro("");

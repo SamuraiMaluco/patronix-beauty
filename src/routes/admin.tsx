@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { NotificadorNativo } from "@/components/notificacoes/NotificadorNativo";
 import { DashboardShell } from "@/components/dashboard/Sidebar";
+import { modoDemonstracao } from "@/lib/demo/modo";
 import { ESTABELECIMENTO } from "@/lib/estabelecimento";
 
 export const Route = createFileRoute("/admin")({
@@ -205,12 +206,15 @@ const items = [
 
 ];
 
+// Conexões só configura provedores externos, desativados na demonstração.
+const itensDemonstracao = items.filter((item) => item.to !== "/admin/conexoes");
+
 function AdminLayout() {
   const { usuario } = rootRoute.useRouteContext();
 
   return (
     <DashboardShell
-      items={items}
+      items={modoDemonstracao() ? itensDemonstracao : items}
       title="Administração"
       user={{
         name: usuario?.nome ?? "Administrador",

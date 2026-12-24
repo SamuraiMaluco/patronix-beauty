@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Eye, EyeOff } from "lucide-react";
@@ -13,7 +13,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { entrar } from "@/lib/api/auth.functions";
-import { GoogleLoginButton } from "@/components/auth/GoogleAuth";
+import { googleDisponivel, GoogleLoginButton } from "@/components/auth/GoogleAuth";
+import { ContasDemonstracao } from "@/components/demo/ContasDemonstracao";
 import { ESTABELECIMENTO } from "@/lib/estabelecimento";
 import { AuthLayout } from "@/components/marca/AuthLayout";
 
@@ -35,6 +36,8 @@ function LoginPage() {
   const [mensagem, setMensagem] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [manterConectado, setManterConectado] = useState(true);
+  const emailRef = useRef<HTMLInputElement>(null);
+
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>,
   ) {
@@ -93,6 +96,13 @@ function LoginPage() {
         </CardHeader>
 
         <CardContent>
+          <ContasDemonstracao
+            aoEscolher={(email) => {
+              if (emailRef.current) emailRef.current.value = email;
+              document.getElementById("senha")?.focus();
+            }}
+          />
+
           <form
             className="space-y-4"
             onSubmit={handleSubmit}
@@ -101,6 +111,7 @@ function LoginPage() {
               <Label htmlFor="email">E-mail</Label>
 
               <Input
+                ref={emailRef}
                 id="email"
                 name="email"
                 type="email"
@@ -183,6 +194,8 @@ function LoginPage() {
                 ? "Entrando..."
                 : "Entrar"}
             </Button>
+            {googleDisponivel && (
+              <>
             <div className="relative py-2">
               <div className="absolute inset-0 flex items-center">
                 <span className="w-full border-t border-border" />
@@ -199,6 +212,8 @@ function LoginPage() {
               redirect={redirect}
               onErro={setMensagem}
             />
+              </>
+            )}
           </form>
 
           <p className="mt-6 text-center text-sm text-muted-foreground">

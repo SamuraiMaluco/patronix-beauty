@@ -1,6 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+import {
+  adicionarMeses,
+  calcularEconomiaAssinatura,
+  DURACAO_PLANO_MESES_MAXIMA,
+} from "@/lib/plano-assinatura";
 import { prisma } from "@/lib/prisma.server";
 import { obterUsuarioAtual } from "@/lib/session.server";
 import type { FormaPagamento } from "../../generated/prisma/client";
@@ -41,9 +46,12 @@ const criarPlanoAssinaturaSchema = z.object({
 
   duracaoMeses: z
     .number()
-    .int("A duração precisa ser em dias.")
-    .min(1, "A duração precisa ter pelo menos 1 dia.")
-    .max(365, "A duração não pode passar de 365 dias."),
+    .int("A duração precisa ser em meses inteiros.")
+    .min(1, "A duração precisa ter pelo menos 1 mês.")
+    .max(
+      DURACAO_PLANO_MESES_MAXIMA,
+      `A duração não pode passar de ${DURACAO_PLANO_MESES_MAXIMA} meses.`,
+    ),
 
   permiteRecorrencia: z.boolean().default(false),
   linkRecorrencia: z.string().trim().max(2048).optional().default(""),
@@ -125,24 +133,6 @@ async function exigirCliente() {
   }
 
   return usuario;
-}
-
-function adicionarMeses(data: Date, meses: number): Date {
-  const resultado = new Date(data);
-  const diaOriginal = resultado.getDate();
-
-  resultado.setDate(1);
-  resultado.setMonth(resultado.getMonth() + meses);
-
-  const ultimoDiaDoMes = new Date(
-    resultado.getFullYear(),
-    resultado.getMonth() + 1,
-    0,
-  ).getDate();
-
-  resultado.setDate(Math.min(diaOriginal, ultimoDiaDoMes));
-
-  return resultado;
 }
 
 export const adminListarPlanosAssinatura = createServerFn({
@@ -851,6 +841,33 @@ export const adminDesativarPlanoAssinatura = createServerFn({
         : `Plano "${plano.nome}" retirado do catálogo. ${contratosVigentes} pacote(s) com saldo permanecem utilizáveis até o vencimento ou esgotamento.`,
     };
   });
+
+/** Economia do cliente com os atendimentos já usados em seus pacotes. */
+export const clienteEconomiaAssinaturas = createServerFn({ method: "GET" }).handler(async () => {
+  const usuario = await exigirCliente();
+  const usos = await prisma.usoAssinatura.findMany({
+    where: { assinatura: { clienteId: usuario.id }, agendamento: { status: "CONCLUIDO" } },
+    select: {
+      quantidadeCortes: true,
+      assinatura: { select: { plano: { select: { precoCentavos: true, cortesPorCiclo: true } } } },
+      agendamento: {
+        select: { precoOriginalCentavos: true, servico: { select: { precoCentavos: true } } },
+      },
+    },
+  });
+
+  return {
+    atendimentos: usos.reduce((total, uso) => total + uso.quantidadeCortes, 0),
+    economiaCentavos: calcularEconomiaAssinatura(
+      usos.map((uso) => ({
+        quantidadeCortes: uso.quantidadeCortes,
+        precoServicoCentavos:
+          uso.agendamento.precoOriginalCentavos ?? uso.agendamento.servico.precoCentavos,
+        plano: uso.assinatura.plano,
+      })),
+    ),
+  };
+});
 
 // Historico de pacotes do cliente. Nunca concede acesso ou altera saldo.
 // Os limites de vigencia e saldo sao avaliados novamente nas operacoes de uso.

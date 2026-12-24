@@ -76,6 +76,8 @@ export const adminBuscarResumoDashboard = createServerFn({
     agendamentosConcluidosMes,
     pagamentosAssinaturaHoje,
     pagamentosAssinaturaMes,
+    vendasProdutosHoje,
+    vendasProdutosMes,
     assinaturasAtivas,
     proximosAgendamentos,
   ] = await Promise.all([
@@ -184,6 +186,32 @@ export const adminBuscarResumoDashboard = createServerFn({
       },
     }),
 
+    prisma.vendaProduto.aggregate({
+      where: {
+        status: "CONCLUIDA",
+        vendidoEm: {
+          gte: hojeInicio,
+          lte: hojeFim,
+        },
+      },
+      _sum: {
+        totalCentavos: true,
+      },
+    }),
+
+    prisma.vendaProduto.aggregate({
+      where: {
+        status: "CONCLUIDA",
+        vendidoEm: {
+          gte: mesInicio,
+          lte: mesFim,
+        },
+      },
+      _sum: {
+        totalCentavos: true,
+      },
+    }),
+
     prisma.assinaturaCliente.count({
       where: {
         status: "ATIVA",
@@ -273,8 +301,13 @@ export const adminBuscarResumoDashboard = createServerFn({
       agendamentosHoje: agendamentosHoje.length,
       solicitacoesPendentes,
       receitaHoje:
-        receitaAtendimentosHoje + receitaAssinaturasHoje,
-      receitaMes: receitaAtendimentosMes + receitaAssinaturasMes,
+        receitaAtendimentosHoje +
+        receitaAssinaturasHoje +
+        (vendasProdutosHoje._sum.totalCentavos ?? 0),
+      receitaMes:
+        receitaAtendimentosMes +
+        receitaAssinaturasMes +
+        (vendasProdutosMes._sum.totalCentavos ?? 0),
       receitaPrevistaHoje,
       assinaturasAtivas,
     },

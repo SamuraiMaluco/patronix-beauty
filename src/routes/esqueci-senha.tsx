@@ -8,6 +8,8 @@ import {
   solicitarRedefinicaoSenha,
 } from "@/lib/api/password-reset.functions";
 import { AuthLayout } from "@/components/marca/AuthLayout";
+import { IndisponivelNaDemonstracao } from "@/components/demo/IndisponivelNaDemonstracao";
+import { modoDemonstracao } from "@/lib/demo/modo";
 
 export const Route = createFileRoute("/esqueci-senha")({
   component: EsqueciSenhaPage,
@@ -69,6 +71,11 @@ function EsqueciSenhaPage() {
           seguro para redefinir sua senha.
         </p>
 
+        {modoDemonstracao() ? (
+          <IndisponivelNaDemonstracao>
+            Na demonstração nenhum e-mail é enviado. Use a senha única da demonstração.
+          </IndisponivelNaDemonstracao>
+        ) : (
         <form
           onSubmit={enviar}
           className="mt-6 space-y-4"
@@ -119,6 +126,7 @@ function EsqueciSenhaPage() {
               : "Enviar link de redefinição"}
           </Button>
         </form>
+        )}
 
         <div className="mt-6 text-center text-sm">
           <Link

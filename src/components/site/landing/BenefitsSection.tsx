@@ -22,12 +22,12 @@ const diferenciais = [
   {
     icone: Sparkles,
     titulo: "Assinatura",
-    texto: "Planos com atendimentos inclusos e condições especiais para assinantes.",
+    texto: "Pacotes com atendimentos inclusos, saldo e validade sempre à vista.",
   },
   {
     icone: Gift,
     titulo: "Fidelidade e histórico",
-    texto: "Na sua conta, acompanhe pontos, recompensas, atendimentos anteriores e benefícios.",
+    texto: "Na sua conta, acompanhe os pontos acumulados e os atendimentos anteriores.",
   },
   {
     icone: TicketPercent,

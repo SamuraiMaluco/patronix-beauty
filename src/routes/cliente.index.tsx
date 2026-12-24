@@ -20,6 +20,11 @@ import {
 
 import { PageHeader } from "@/components/dashboard/Sidebar";
 import { listarMeusAgendamentos } from "@/lib/api/agendamento.functions";
+import {
+  clienteEconomiaAssinaturas,
+  listarMinhasAssinaturasAtivas,
+} from "@/lib/api/assinatura.functions";
+import { clienteBuscarFidelidade } from "@/lib/api/fidelidade.functions";
 import { ESTABELECIMENTO } from "@/lib/estabelecimento";
 
 export const Route = createFileRoute("/cliente/")({
@@ -44,6 +49,28 @@ type Agendamento = {
     nome: string;
   };
 };
+
+type ResumoCliente = {
+  pontos: number;
+  economiaCentavos: number;
+  atendimentosAssinatura: number;
+  assinaturas: {
+    id: string;
+    vigenciaFim: string | Date;
+    saldoCortes: number;
+    plano: { nome: string };
+  }[];
+};
+
+function formatarMoeda(centavos: number): string {
+  return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(
+    centavos / 100,
+  );
+}
+
+function formatarData(valor: string | Date): string {
+  return new Intl.DateTimeFormat("pt-BR").format(new Date(valor));
+}
 
 function formatarDataHora(valor: string | Date): string {
   const data = new Date(valor);
@@ -94,6 +121,12 @@ function ClientDashboard() {
     listarMeusAgendamentos,
   );
 
+  const buscarAssinaturas = useServerFn(listarMinhasAssinaturasAtivas);
+  const buscarEconomia = useServerFn(clienteEconomiaAssinaturas);
+  const buscarFidelidade = useServerFn(clienteBuscarFidelidade);
+
+  // null = ainda não carregado (ou indisponível): nunca exibir zero no lugar.
+  const [resumo, setResumo] = useState<ResumoCliente | null>(null);
   const [agendamentos, setAgendamentos] = useState<Agendamento[]>(
     [],
   );
@@ -108,14 +141,25 @@ function ClientDashboard() {
     setErro("");
 
     try {
-      const resposta = await carregarMeusAgendamentos();
+      const [resposta, assinaturas, economia, fidelidade] = await Promise.all([
+        carregarMeusAgendamentos(),
+        buscarAssinaturas(),
+        buscarEconomia(),
+        buscarFidelidade(),
+      ]);
 
       setAgendamentos(resposta);
+      setResumo({
+        assinaturas,
+        economiaCentavos: economia.economiaCentavos,
+        atendimentosAssinatura: economia.atendimentos,
+        pontos: fidelidade.pontosTotais,
+      });
     } catch (error) {
       console.error(error);
 
       setErro(
-        "Não foi possível carregar seus agendamentos agora.",
+        "Não foi possível carregar seus dados agora.",
       );
     } finally {
       setCarregando(false);
@@ -162,13 +206,13 @@ function ClientDashboard() {
   const indicadores = [
     {
       label: "Pontos de fidelidade",
-      value: "0",
+      value: resumo ? resumo.pontos.toLocaleString("pt-BR") : "—",
       icon: Star,
-      descricao: "Ainda não há pontuação registrada.",
+      descricao: "Cada R$ 1,00 pago em atendimentos e assinaturas gera 1 ponto.",
     },
     {
       label: "Atendimentos realizados",
-      value: String(atendimentosConcluidos),
+      value: resumo ? String(atendimentosConcluidos) : "—",
       icon: Sparkles,
       descricao:
         atendimentosConcluidos === 1
@@ -177,9 +221,11 @@ function ClientDashboard() {
     },
     {
       label: "Economia com assinatura",
-      value: "R$ 0,00",
+      value: resumo ? formatarMoeda(resumo.economiaCentavos) : "—",
       icon: Crown,
-      descricao: "Economia será calculada quando os planos forem ativados.",
+      descricao: resumo?.atendimentosAssinatura
+        ? `${resumo.atendimentosAssinatura} atendimento(s) pela assinatura, comparados ao preço avulso.`
+        : "Calculada a cada atendimento feito pela assinatura.",
     },
   ];
 
@@ -197,7 +243,7 @@ function ClientDashboard() {
 
       <div className="grid gap-5 lg:grid-cols-3">
         <section className="relative overflow-hidden rounded-2xl border border-border bg-surface p-7 shadow-premium lg:col-span-2">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(198,149,160,0.28),transparent_60%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(var(--marca-rose-rgb),0.28),transparent_60%)]" />
 
           <div className="relative">
             <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-gold">
@@ -285,21 +331,42 @@ function ClientDashboard() {
             <Crown className="h-4 w-4 text-gold" />
           </div>
 
-          <h2 className="mt-4 text-2xl font-display">
-            Nenhuma assinatura ativa
-          </h2>
+          {!resumo ? (
+            <p className="mt-4 text-sm text-muted-foreground">
+              {carregando ? "Carregando sua assinatura..." : "Assinatura indisponível no momento."}
+            </p>
+          ) : resumo.assinaturas.length > 0 ? (
+            <ul className="mt-4 space-y-4">
+              {resumo.assinaturas.map((assinatura) => (
+                <li key={assinatura.id}>
+                  <h2 className="text-2xl font-display">{assinatura.plano.nome}</h2>
 
-          <p className="mt-2 text-sm text-muted-foreground">
-            Seus dados do plano de assinatura aparecerão aqui após a ativação.
-          </p>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    {assinatura.saldoCortes === 1
+                      ? "1 atendimento disponível"
+                      : `${assinatura.saldoCortes} atendimentos disponíveis`}{" "}
+                    · válida até {formatarData(assinatura.vigenciaFim)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <>
+              <h2 className="mt-4 text-2xl font-display">Nenhuma assinatura ativa</h2>
+
+              <p className="mt-2 text-sm text-muted-foreground">
+                Seus dados do plano de assinatura aparecerão aqui após a ativação.
+              </p>
+            </>
+          )}
 
           <div className="mt-5 hairline" />
 
           <Link
-            to="/cliente/beneficios"
+            to="/cliente/assinatura"
             className="mt-5 inline-flex items-center gap-1 text-sm text-gold hover:underline"
           >
-            Conhecer benefícios
+            {resumo?.assinaturas.length ? "Ver minha assinatura" : "Conhecer assinaturas"}
             <ArrowRight className="h-4 w-4" />
           </Link>
         </section>

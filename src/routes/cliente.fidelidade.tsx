@@ -3,7 +3,6 @@ import { useServerFn } from "@tanstack/react-start";
 import {
   CalendarClock,
   Crown,
-  Gift,
   RefreshCw,
   Sparkles,
   Star,
@@ -11,7 +10,6 @@ import {
 import { useEffect, useState } from "react";
 
 import { clienteBuscarFidelidade } from "@/lib/api/fidelidade.functions";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -35,25 +33,8 @@ type EventoFidelidade = {
   pontos: number;
 };
 
-type RecompensaFidelidade = {
-  id: string;
-  nome: string;
-  pontosNecessarios: number;
-  descricao: string;
-  disponivel: boolean;
-};
-
 type FidelidadeResumo = {
   pontosTotais: number;
-  pontosParaProximaRecompensa: number;
-  progresso: number;
-  proximaRecompensa: {
-    id: string;
-    nome: string;
-    pontosNecessarios: number;
-    descricao: string;
-  } | null;
-  recompensas: RecompensaFidelidade[];
   eventos: EventoFidelidade[];
 };
 
@@ -151,26 +132,6 @@ function ClienteFidelidadePage() {
                     </span>
                   </div>
 
-                  {resumo.proximaRecompensa ? (
-                    <p className="mt-3 text-sm text-muted-foreground">
-                      Faltam{" "}
-                      <strong className="text-foreground">
-                        {resumo.pontosParaProximaRecompensa.toLocaleString(
-                          "pt-BR",
-                        )}
-                      </strong>{" "}
-                      pontos para{" "}
-                      <strong className="text-foreground">
-                        {resumo.proximaRecompensa.nome}
-                      </strong>
-                      .
-                    </p>
-                  ) : (
-                    <p className="mt-3 text-sm text-muted-foreground">
-                      Você já possui pontos suficientes para as principais
-                      recompensas.
-                    </p>
-                  )}
                 </div>
 
                 <div className="rounded-xl border bg-background/60 p-4">
@@ -185,67 +146,8 @@ function ClienteFidelidadePage() {
                 </div>
               </div>
 
-              <div className="mt-6 h-2 overflow-hidden rounded-full bg-muted">
-                <div
-                  className="h-full rounded-full bg-gold"
-                  style={{
-                    width: `${resumo.progresso}%`,
-                  }}
-                />
-              </div>
             </CardContent>
           </Card>
-
-          <section className="grid gap-4 md:grid-cols-3">
-            {resumo.recompensas.map((recompensa) => (
-              <Card key={recompensa.id}>
-                <CardHeader>
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <CardTitle className="text-base">
-                        {recompensa.nome}
-                      </CardTitle>
-
-                      <p className="mt-1 text-sm font-medium text-gold">
-                        {recompensa.pontosNecessarios.toLocaleString(
-                          "pt-BR",
-                        )}{" "}
-                        pts
-                      </p>
-                    </div>
-
-                    {recompensa.disponivel ? (
-                      <Badge>Disponível</Badge>
-                    ) : (
-                      <Badge variant="outline">Bloqueado</Badge>
-                    )}
-                  </div>
-                </CardHeader>
-
-                <CardContent>
-                  <p className="text-sm text-muted-foreground">
-                    {recompensa.descricao}
-                  </p>
-
-                  <Button
-                    type="button"
-                    className="mt-5 w-full"
-                    variant={recompensa.disponivel ? "default" : "outline"}
-                    disabled
-                  >
-                    <Gift className="mr-2 h-4 w-4" />
-                    {recompensa.disponivel
-                      ? "Resgate disponível"
-                      : "Junte mais pontos"}
-                  </Button>
-
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    O resgate será liberado na próxima etapa do sistema.
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
-          </section>
 
           <Card>
             <CardHeader>

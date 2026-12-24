@@ -346,6 +346,27 @@ export async function verificarRateLimit({
   };
 }
 
+/**
+ * Zera a contagem por identificador após uma autenticação correta: o limite
+ * existe para conter tentativas erradas, não acessos legítimos seguidos. O
+ * limite por IP e os registros de auditoria não são alterados.
+ */
+export async function liberarIdentificador(
+  acao: AcaoProtegida,
+  identificador: string,
+): Promise<void> {
+  try {
+    await prisma.eventoSeguranca.deleteMany({
+      where: {
+        tipo: `RATE_${acao}_IDENTIFICADOR`,
+        chaveHash: chaveIdentificador(acao, identificador),
+      },
+    });
+  } catch (error) {
+    console.error("[Security] Falha ao liberar identificador.", error);
+  }
+}
+
 export async function registrarEventoSeguranca({
   tipo,
   sucesso,

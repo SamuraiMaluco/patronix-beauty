@@ -1,3 +1,4 @@
+import { exigirOperacaoExternaPermitida } from "../demo/operacao-externa.server";
 import { ESTABELECIMENTO, PLATAFORMA } from "../estabelecimento";
 export type CredenciaisInfinitePay = {
   apiKey: string;
@@ -149,6 +150,8 @@ export async function testarConfiguracaoInfinitePay({
 export async function criarCheckoutInfinitePay(
   input: CriarCheckoutInfinitePayInput,
 ): Promise<{ checkoutUrl: string; resposta: unknown }> {
+  exigirOperacaoExternaPermitida("criação de cobrança na InfinitePay");
+
   const customer = input.cliente
     ? {
         name: input.cliente.nome,
@@ -228,6 +231,8 @@ export async function criarCheckoutInfinitePay(
 export async function confirmarPagamentoInfinitePay(
   input: ConfirmarPagamentoInfinitePayInput,
 ): Promise<ResultadoPaymentCheckInfinitePay> {
+  exigirOperacaoExternaPermitida("consulta de pagamento na InfinitePay");
+
   const response = await fetch(
     `${API_BASE}/payment_check`,
     {

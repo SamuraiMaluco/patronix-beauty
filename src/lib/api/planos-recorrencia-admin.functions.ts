@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma.server";
 import { obterUsuarioAtual } from "@/lib/session.server";
+import { DURACAO_PLANO_MESES_MAXIMA } from "@/lib/plano-assinatura";
 
 const editar = z.object({
   planoId: z.string().min(1),
@@ -9,7 +10,7 @@ const editar = z.object({
   descricao: z.string().max(500),
   precoCentavos: z.number().int().min(0),
   cortesPorCiclo: z.number().int().min(1),
-  duracaoMeses: z.number().int().min(1).max(365),
+  duracaoMeses: z.number().int().min(1).max(DURACAO_PLANO_MESES_MAXIMA),
   permiteRecorrencia: z.boolean(),
   linkRecorrencia: z.string().trim().max(2048),
 });

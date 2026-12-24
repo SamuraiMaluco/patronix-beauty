@@ -22,27 +22,6 @@ function calcularPontos(valorCentavos: number) {
   return Math.floor(valorCentavos / 100);
 }
 
-const recompensas = [
-  {
-    id: "barba-gratis",
-    nome: "Serviço de cortesia",
-    pontosNecessarios: 800,
-    descricao: "Use seus pontos para ganhar um serviço de cortesia, conforme as regras do salão.",
-  },
-  {
-    id: "corte-gratis",
-    nome: "Atendimento de cortesia",
-    pontosNecessarios: 1500,
-    descricao: "Use seus pontos para ganhar um atendimento de cortesia, conforme as regras do salão.",
-  },
-  {
-    id: "produto-premium",
-    nome: "Produto premium",
-    pontosNecessarios: 2500,
-    descricao: "Troque seus pontos por um produto premium selecionado.",
-  },
-];
-
 export const clienteBuscarFidelidade = createServerFn({
   method: "GET",
 }).handler(async () => {
@@ -146,33 +125,8 @@ export const clienteBuscarFidelidade = createServerFn({
     0,
   );
 
-  const proximaRecompensa =
-    recompensas.find(
-      (recompensa) => recompensa.pontosNecessarios > pontosTotais,
-    ) ?? null;
-
-  const pontosParaProximaRecompensa = proximaRecompensa
-    ? proximaRecompensa.pontosNecessarios - pontosTotais
-    : 0;
-
-  const metaAtual =
-    proximaRecompensa?.pontosNecessarios ??
-    recompensas[recompensas.length - 1].pontosNecessarios;
-
-  const progresso = Math.min(
-    100,
-    Math.round((pontosTotais / metaAtual) * 100),
-  );
-
   return {
     pontosTotais,
-    pontosParaProximaRecompensa,
-    progresso,
-    proximaRecompensa,
-    recompensas: recompensas.map((recompensa) => ({
-      ...recompensa,
-      disponivel: pontosTotais >= recompensa.pontosNecessarios,
-    })),
     eventos: eventos.slice(0, 10),
   };
 });

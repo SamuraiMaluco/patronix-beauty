@@ -3,11 +3,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 
 import { CampoCpf } from "@/components/clientes/CampoCpf";
-import { validarCpf } from "@/lib/cpf";
+import { formatarCpf, validarCpf } from "@/lib/cpf";
 import { cadastrarCliente } from "../lib/api/auth.functions";
 import { listarOrigensAquisicaoAtivas } from "../lib/api/clientes.functions";
 import { ESTABELECIMENTO } from "@/lib/estabelecimento";
 import { AuthLayout } from "@/components/marca/AuthLayout";
+import { AvisoDadosFicticios } from "@/components/demo/AvisoDadosFicticios";
+import type { PessoaFicticia } from "@/lib/demo/dados-ficticios";
+import { modoDemonstracao } from "@/lib/demo/modo";
 
 export const Route = createFileRoute("/cadastro")({
   component: CadastroPage,
@@ -17,6 +20,8 @@ function CadastroPage() {
   const cadastrar = useServerFn(cadastrarCliente);
   const listarOrigens = useServerFn(listarOrigensAquisicaoAtivas);
 
+  // Preenchida somente na demonstração; fora dela os campos são digitados.
+  const [pessoa, setPessoa] = useState<PessoaFicticia | null>(null);
   const [carregando, setCarregando] = useState(false);
   const [mensagem, setMensagem] = useState("");
   const [sucesso, setSucesso] = useState(false);
@@ -68,7 +73,11 @@ function CadastroPage() {
 
       if (resultado.sucesso) {
         formulario.reset();
-        setCpf("");
+
+        // Na demonstração os dados fictícios ficam visíveis para o login.
+        if (!modoDemonstracao()) {
+          setCpf("");
+        }
       }
     } catch (error) {
       console.error(error);
@@ -88,6 +97,17 @@ function CadastroPage() {
         </p>
 
         <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+          <AvisoDadosFicticios
+            vazio={!pessoa}
+            aoPreencher={(nova) => {
+              setPessoa(nova);
+              setCpf(formatarCpf(nova.cpf));
+              setErroCpf("");
+              setMensagem("");
+              setSucesso(false);
+            }}
+          />
+
           <div>
             <label htmlFor="nome" className="text-sm font-medium">
               Nome
@@ -99,6 +119,9 @@ function CadastroPage() {
               type="text"
               required
               minLength={3}
+              key={`nome-${pessoa?.cpf}`}
+              defaultValue={pessoa?.nome}
+              readOnly={modoDemonstracao()}
               className="mt-1 w-full rounded-md border bg-background px-3 py-2"
             />
           </div>
@@ -113,6 +136,9 @@ function CadastroPage() {
               name="email"
               type="email"
               required
+              key={`email-${pessoa?.cpf}`}
+              defaultValue={pessoa?.email}
+              readOnly={modoDemonstracao()}
               className="mt-1 w-full rounded-md border bg-background px-3 py-2"
             />
           </div>
@@ -126,6 +152,9 @@ function CadastroPage() {
               id="telefone"
               name="telefone"
               type="tel"
+              key={`telefone-${pessoa?.cpf}`}
+              defaultValue={pessoa?.telefone}
+              readOnly={modoDemonstracao()}
               className="mt-1 w-full rounded-md border bg-background px-3 py-2"
             />
           </div>

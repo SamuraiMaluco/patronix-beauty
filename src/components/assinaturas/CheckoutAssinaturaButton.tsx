@@ -6,6 +6,8 @@ import {
 } from "lucide-react";
 
 import { clienteCriarCheckoutAssinatura } from "@/lib/api/assinatura-pagamento.functions";
+import { IndisponivelNaDemonstracao } from "@/components/demo/IndisponivelNaDemonstracao";
+import { modoDemonstracao } from "@/lib/demo/modo";
 import { ESTABELECIMENTO } from "@/lib/estabelecimento";
 
 export function CheckoutAssinaturaButton({
@@ -51,6 +53,16 @@ export function CheckoutAssinaturaButton({
     } finally {
       setProcessando(false);
     }
+  }
+
+  if (modoDemonstracao()) {
+    return (
+      <IndisponivelNaDemonstracao>
+        {renovar
+          ? "Renovação simulada: o salão registra o pagamento em Administração › Assinaturas."
+          : "Contratação simulada: o salão ativa o pacote em Administração › Assinaturas."}
+      </IndisponivelNaDemonstracao>
+    );
   }
 
   return (

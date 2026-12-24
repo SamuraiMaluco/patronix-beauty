@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { mascararCpf, normalizarCpf, validarCpf } from "../cpf";
+import { recusarDadosReaisNaDemonstracao } from "../demo/dados-ficticios";
 
 async function getPrisma() {
   const { prisma } = await import("../prisma.server");
@@ -281,6 +282,12 @@ export const operacionalCadastrarCliente = createServerFn({
       return { sucesso: false as const, campo: "cpf", mensagem: validacao.mensagem };
     }
 
+    const recusaDemonstracao = recusarDadosReaisNaDemonstracao(data);
+
+    if (recusaDemonstracao) {
+      return { sucesso: false as const, campo: null, mensagem: recusaDemonstracao };
+    }
+
     const { verificarRateLimit } = await import("../security.server");
     const limite = await verificarRateLimit({
       acao: "CADASTRO_INTERNO",
@@ -459,6 +466,15 @@ export const operacionalAtualizarCadastroCliente = createServerFn({
   .handler(async ({ data }) => {
     const usuario = await exigirOperacionalClientes();
     const prisma = await getPrisma();
+
+    const recusaDemonstracao = recusarDadosReaisNaDemonstracao({
+      cpf: data.cpf,
+      email: data.email,
+    });
+
+    if (recusaDemonstracao) {
+      return { sucesso: false as const, mensagem: recusaDemonstracao };
+    }
 
     const cliente = await prisma.usuario.findFirst({
       where: { id: data.clienteId, papel: "CLIENTE" },
